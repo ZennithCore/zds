@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交易脚本管理器</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                  <h1><i class="fas fa-robot"></i> 交易脚本管理器</h1>
+                  <p>管理 脚本和交易配置</p>
+              </div>
+              <div style="display: flex; align-items: center; gap: 15px;">
+                  <span id="userInfo" style="color: white; font-size: 14px;">
+                      <i class="fas fa-user"></i> 管理员
+                  </span>
+                  <button id="logoutBtn" class="btn btn-secondary" style="font-size: 12px; padding: 8px 15px;">
+                      <i class="fas fa-sign-out-alt"></i> 退出
+                  </button>
+              </div>
+          </div>
+        </header>
+        <!-- 脚本控制面板 -->
+        <div class="card">
+            <h2><i class="fas fa-play-circle"></i> 脚本控制</h2>
+            <div class="status-panel">
+                <div class="status-info">
+                    <div class="status-item">
+                        <label>运行状态:</label>
+                        <span id="scriptStatus" class="status stopped">已停止</span>
+                    </div>
+                    <div class="status-item">
+                        <label>日志数量:</label>
+                        <span id="logCount">0</span>
+                    </div>
+                    <div class="status-item">
+                        <label>API密钥状态:</label>
+                        <span id="apiKeyStatus" class="status warning">未验证</span>
+                    </div>
+                </div>
+                <div class="control-buttons">
+                    <button id="startBtn" class="btn btn-success">
+                        <i class="fas fa-play"></i> 启动脚本
+                    </button>
+                    <button id="stopBtn" class="btn btn-danger" disabled>
+                        <i class="fas fa-stop"></i> 停止脚本
+                    </button>
+                    <button id="refreshStatusBtn" class="btn btn-secondary">
+                        <i class="fas fa-sync"></i> 刷新状态
+                    </button>
+                    <button id="validateApiBtn" class="btn btn-info">
+                        <i class="fas fa-key"></i> 验证API密钥
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 配置编辑器 -->
+        <div class="card">
+            <h2><i class="fas fa-cog"></i> 交易配置</h2>
+            <div class="config-editor">
+                <div class="config-tabs">
+                    <button class="tab-btn active" data-tab="api">API设置</button>
+                    <button class="tab-btn" data-tab="basic">交易设置</button>
+                    <button class="tab-btn" data-tab="analysis">分析设置</button>
+                    <button class="tab-btn" data-tab="position">仓位管理</button>
+                </div>
+                
+                <div class="tab-content">
+                    <!-- API设置 -->
+                    <div id="api-tab" class="tab-pane active">
+                        <form id="apiConfigForm" class="config-form">
+                            <div class="form-group">
+                                <label>OKX API Key:</label>
+                                <input type="password" name="okxapikey" placeholder="输入OKX API密钥" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label>OKX API Secret:</label>
+                                <input type="password" name="okxapisecret" placeholder="输入OKX API密钥" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label>OKX API Password:</label>
+                                <input type="password" name="okxapipassword" placeholder="输入OKX API密码" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label>DeepSeek API Key:</label>
+                                <input type="password" name="deepseekapikey" placeholder="输入DeepSeek API密钥" autocomplete="off">
+                            </div>
+                            <div class="api-key-info">
+                                <p><i class="fas fa-info-circle"></i> API密钥将安全存储在本地配置文件中</p>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- 交易设置 -->
+                    <div id="basic-tab" class="tab-pane">
+                        <form id="basicConfigForm" class="config-form">
+                            <div class="form-group">
+                                <label>交易对:</label>
+                                <input type="text" name="symbol" placeholder="BTC/USDT:USDT">
+                            </div>
+                            <div class="form-group">
+                                <label>杠杆倍数:</label>
+                                <input type="number" name="leverage" min="1" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label>时间框架:</label>
+                                <select name="timeframe">
+                                    <option value="1m">1分钟</option>
+                                    <option value="5m">5分钟</option>
+                                    <option value="15m">15分钟</option>
+                                    <option value="1h">1小时</option>
+                                    <option value="4h">4小时</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>测试模式:</label>
+                                <input type="checkbox" name="test_mode">
+                            </div>
+                            <div class="form-group">
+                                <label>数据点数:</label>
+                                <input type="number" name="data_points" min="10" max="500">
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- 分析设置 -->
+                    <div id="analysis-tab" class="tab-pane">
+                        <form id="analysisConfigForm" class="config-form">
+                            <div class="form-group">
+                                <label>短期周期:</label>
+                                <input type="number" name="analysis_periods.short_term" min="5" max="100">
+                            </div>
+                            <div class="form-group">
+                                <label>中期周期:</label>
+                                <input type="number" name="analysis_periods.medium_term" min="10" max="200">
+                            </div>
+                            <div class="form-group">
+                                <label>长期周期:</label>
+                                <input type="number" name="analysis_periods.long_term" min="20" max="500">
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- 仓位管理 -->
+                    <div id="position-tab" class="tab-pane">
+                        <form id="positionConfigForm" class="config-form">
+                            <div class="form-group">
+                                <label>智能仓位:</label>
+                                <input type="checkbox" name="position_management.enable_intelligent_position">
+                            </div>
+                            <div class="form-group">
+                                <label>基础金额 (USDT):</label>
+                                <input type="number" name="position_management.base_usdt_amount" min="10" step="10">
+                            </div>
+                            <div class="form-group">
+                                <label>高置信乘数:</label>
+                                <input type="number" name="position_management.high_confidence_multiplier" min="0.1" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>中置信乘数:</label>
+                                <input type="number" name="position_management.medium_confidence_multiplier" min="0.1" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>低置信乘数:</label>
+                                <input type="number" name="position_management.low_confidence_multiplier" min="0.1" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>最大仓位比例:</label>
+                                <input type="number" name="position_management.max_position_ratio" min="1" max="20">
+                            </div>
+                            <div class="form-group">
+                                <label>趋势强度乘数:</label>
+                                <input type="number" name="position_management.trend_strength_multiplier" min="1.0" step="0.1">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="config-actions">
+                    <button id="saveConfigBtn" class="btn btn-primary">
+                        <i class="fas fa-save"></i> 保存配置
+                    </button>
+                    <button id="reloadConfigBtn" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> 重新加载
+                    </button>
+                    <button id="togglePasswordBtn" class="btn btn-secondary">
+                        <i class="fas fa-eye"></i> 显示密码
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 仓位计算器 -->
+        <div class="card">
+            <h2><i class="fas fa-calculator"></i> 仓位计算器</h2>
+            <div class="position-calculator">
+                <div class="calc-controls">
+                    <div class="form-group">
+                        <label>置信度:</label>
+                        <select id="calcConfidence">
+                            <option value="low">低</option>
+                            <option value="medium" selected>中</option>
+                            <option value="high">高</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>趋势强度:</label>
+                        <input type="number" id="calcTrend" value="1.0" min="0.5" max="2.0" step="0.1">
+                    </div>
+                    <button id="calculatePositionBtn" class="btn btn-info">
+                        <i class="fas fa-calculator"></i> 计算仓位
+                    </button>
+                </div>
+                <div id="positionResult" class="position-result"></div>
+            </div>
+        </div>
+
+        <!-- 脚本日志 -->
+      <!-- 脚本日志 -->
+
+      <div class="card">
+    <h2><i class="fas fa-terminal"></i> 脚本日志</h2>
+    <div class="log-controls">
+        <button id="refreshLogsBtn" class="btn btn-primary">
+            <i class="fas fa-sync"></i> 刷新日志
+        </button>
+        <button id="autoRefreshBtn" class="btn btn-success active">
+            <i class="fas fa-sync-alt"></i> 自动刷新:开
+        </button>
+        <button id="clearLogsBtn" class="btn btn-warning">
+            <i class="fas fa-trash"></i> 清空日志
+        </button>
+        <button id="autoScrollBtn" class="btn btn-secondary active">
+            <i class="fas fa-arrow-down"></i> 自动滚动
+        </button>
+        <span class="log-info">显示行数: 
+            <select id="logLines">
+                <option value="50">50</option>
+                <option value="100" selected>100</option>
+                <option value="200">200</option>
+                <option value="500">500</option>
+            </select>
+        </span>
+    </div>
+    <div id="logContainer" class="log-container">
+        <div id="logs" class="logs">
+            <div class="log-line info">日志自动刷新已启用，脚本运行时将自动显示最新日志</div>
+        </div>
+    </div>
+</div>
+
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

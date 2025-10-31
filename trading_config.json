@@ -1,0 +1,25 @@
+{
+  "okxapikey": "",
+  "okxapisecret": "",
+  "okxapipassword": "",
+  "deepseekapikey": "",
+  "symbol": "BTC/USDT:USDT",
+  "leverage": 10,
+  "timeframe": "15m",
+  "test_mode": false,
+  "data_points": 96,
+  "analysis_periods": {
+    "short_term": 20,
+    "medium_term": 50,
+    "long_term": 96
+  },
+  "position_management": {
+    "enable_intelligent_position": true,
+    "base_usdt_amount": 100,
+    "high_confidence_multiplier": 1.5,
+    "medium_confidence_multiplier": 1,
+    "low_confidence_multiplier": 0.5,
+    "max_position_ratio": 10,
+    "trend_strength_multiplier": 1.2
+  }
+}
